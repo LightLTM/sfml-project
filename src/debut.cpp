@@ -1,15 +1,12 @@
 #include "debut.h"
 
-Debut::Debut(std::string str, sf::Vector2u sizeFoo) {
-    videoMode = sf::VideoMode(sizeFoo);
-    window = sf::RenderWindow(videoMode, str);
-    window.setFramerateLimit(nFrames);
-}
+Debut::Debut(std::string name, sf::Vector2u windowSize) :
+window(sf::VideoMode(windowSize), name), name_(name), windowSize_(windowSize)
+{window.setFramerateLimit(nFrames_);}
 
 bool Debut::isOpen() {
     bool ret = false;
-    window.isOpen() ? ret = true : ret = false;
-    return ret;
+    return window.isOpen() ? ret = true : ret = false;
 }
 
 std::optional <sf::Event> Debut::creerEvent() {
@@ -40,6 +37,10 @@ void Debut::windowDisplay() {
 
 sf::Vector2u Debut::windowGetSize() {
     return window.getSize();
+}
+
+sf::Vector2f Debut::windowGetCenter() {
+    return static_cast<sf::Vector2f>(window.getSize())/2.f;
 }
 
 void Debut::windowSetView(const sf::View& view) {
