@@ -50,8 +50,10 @@ Elem lireNombre(const string& input, size_t& i) {
 bool getInput(vector<Elem>& equation) {
 	std::cout << "Entre une fonction f(x): ";
 	string input;
-	std::cin >> input;
+    std::getline(std::cin, input);
     std::transform(input.begin(), input.end(), input.begin(), ::tolower);
+    //auto it = std::remove_if(input.begin(), input.end(), [](char c){return c == ' ';});
+    //input.erase(it, input.end());
 
     size_t i = 0;
     while (i < input.size()) {
@@ -380,28 +382,12 @@ Elem resoudreTot(vector<Elem>& equation) {
     return resoudrePar(equation)[0];
 }
 
-void printEq(const vector<Elem>& equation) {
-    for (const auto& c : equation) {
-        std::cout << c.getElement() << ' ';
-    }
-    std::cout << '\n';
-}
-void printEq(const Elem& equation) {
-    std::cout << equation.getElement() << '\n';
-}
-
-void test(vector<Elem>& equation) {
-	putVariableValue(equation, 2);
-    printEq(resoudrePar(equation));
-}
-
-vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float min, float max) {
-    const int nPts = 110;
-    float step = (max-min)/(nPts-1);
+vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max) {
+    float step = (2*max)/(nPts-1);
     vector<std::pair<float,float>> result;
 
     for (size_t i = 0; i < nPts; i++) {
-        float xValue = min +step*i;
+        float xValue = -max +step*i;
         
         vector<Elem> equationFoo = equation;
         if (putVariableValue(equationFoo, xValue)) {
@@ -413,4 +399,14 @@ vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float min, float
         }
     }
     return result;
+}
+
+void printEq(const vector<Elem>& equation) {
+    for (const auto& c : equation) {
+        std::cout << c.getElement() << ' ';
+    }
+    std::cout << '\n';
+}
+void printEq(const Elem& equation) {
+    std::cout << equation.getElement() << '\n';
 }

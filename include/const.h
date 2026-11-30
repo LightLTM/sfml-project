@@ -17,3 +17,5 @@ constexpr std::array<char,9> charList = {MULT, DIV, ADD, SOUS, EXP, PARG, PARD, 
 const std::string e = "2.718281828459";
 constexpr std::string_view SIN = "sin";
 constexpr std::string_view COS = "cos";
+
+const int nPts = 1+300;

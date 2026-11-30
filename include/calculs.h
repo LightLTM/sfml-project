@@ -8,10 +8,6 @@ bool getInput(vector<Elem>& equation);
 bool verifierLogique(const vector<Elem>& equation);
 bool putVariableValue(vector<Elem>& equation, float value);
 
-void printEq(const vector<Elem>& equation); //mettre std::ostream out
-void printEq(const Elem& equation);
-void test(vector<Elem>& equation);
-
 float stringToFloat(const string& s);
 std::string to_string(float value);
 void ajouterMult(vector<Elem>& equation);
@@ -22,4 +18,7 @@ Elem resoudreSubExpr(vector<Elem>& equation); //
 vector<Elem> resoudrePar(vector<Elem>& equation);
 Elem resoudreTot(vector<Elem>& equation);
 
-vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float min = 0, float max = 10);
+vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max = 10);
+
+void printEq(const vector<Elem>& equation); //mettre std::ostream out
+void printEq(const Elem& equation);

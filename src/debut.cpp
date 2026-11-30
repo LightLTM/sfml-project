@@ -1,8 +1,12 @@
 #include "debut.h"
 
+
 Debut::Debut(std::string name, sf::Vector2u windowSize) :
-window(sf::VideoMode(windowSize), name), name_(name), windowSize_(windowSize)
-{window.setFramerateLimit(nFrames_);}
+window(sf::VideoMode(windowSize), name), name_(name), windowSize_(windowSize) {
+
+    window.setFramerateLimit(nFrames_);
+    clock_.start();
+}
 
 bool Debut::isOpen() {
     bool ret = false;
@@ -25,7 +29,7 @@ void Debut::windowDraw(const sf::Drawable& drawable) {
     window.draw(drawable);
 }
 
-void Debut::windowDraws(const std::vector<sf::Drawable>& drawable) {
+void Debut::windowDraw(const std::vector<sf::Drawable>& drawable) {
     for (const auto& element : drawable) {
         windowDraw(element);
     }
@@ -35,8 +39,9 @@ void Debut::windowDisplay() {
     window.display();
 }
 
-sf::Vector2u Debut::windowGetSize() {
-    return window.getSize();
+sf::Vector2f Debut::windowGetSize() {
+    //return window.getSize();
+    return static_cast<sf::Vector2f>(window.getSize());
 }
 
 sf::Vector2f Debut::windowGetCenter() {
@@ -49,4 +54,12 @@ void Debut::windowSetView(const sf::View& view) {
 
 void Debut::windowClose() {
     window.close();
+}
+
+int32_t Debut::getTime() {
+    return clock_.getElapsedTime().asMilliseconds();
+}
+
+void Debut::restartClock() {
+    clock_.restart();
 }
