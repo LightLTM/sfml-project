@@ -6,7 +6,7 @@ public:
     Graphique(sf::Vector2f size, sf::Vector2f centre);
     const sf::RectangleShape& getXAxis() const;
     const sf::RectangleShape& getYAxis() const;
-    void resize(sf::Vector2f size, sf::Vector2f centre);
+    void resize(sf::Vector2f& size, sf::Vector2f& centre);
 
 private:
     sf::Vector2f size_;
@@ -17,6 +17,7 @@ private:
 
 class Lignes {
 public:
+    Lignes();
     void ajouterLigne();
     void ajouterPts(sf::VertexArray& ligne, const sf::Vector2f& coord);
     const vector<sf::VertexArray>& getLignes() const;
@@ -27,5 +28,13 @@ private:
     vector<sf::VertexArray> lignes_;
 };
 
-sf::Vector2f trouverCoord(float yVal, size_t index, float maxYAbs, //index de nPts
-    float minXGraph, float maxXGraph, float minYGraph, float maxYGraph); 
+struct GraphBounds {
+    GraphBounds(const sf::Vector2f& size, const sf::Vector2f& centre);
+
+    float minXGraph;
+	float maxXGraph;
+	float minYGraph; //le min en y est en haut de lecran
+	float maxYGraph;
+};
+
+sf::Vector2f trouverCoord(const std::pair<float,float>& pts, const GraphBounds& graphBounds, float maxXAbs, float maxYAbs); 

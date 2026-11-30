@@ -1,5 +1,6 @@
 #include "graphique.h"
-#include "const.h"
+#include <utility>
+
 using std::vector;
 
 Graphique::Graphique(sf::Vector2f size, sf::Vector2f centre) : size_(size), xAxis_({size_.x, 2.f}), yAxis_({2.f, size_.y}) {
@@ -21,7 +22,7 @@ const sf::RectangleShape& Graphique::getYAxis() const {
     return yAxis_;
 }
 
-void Graphique::resize(sf::Vector2f size, sf::Vector2f centre) {
+void Graphique::resize(sf::Vector2f& size, sf::Vector2f& centre) {
     size_ = size;
     xAxis_.setSize({size_.x, 2.f});
     xAxis_.setOrigin(xAxis_.getSize()/2.f);
@@ -32,7 +33,11 @@ void Graphique::resize(sf::Vector2f size, sf::Vector2f centre) {
     yAxis_.setPosition(centre);
 }
 
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\
 
+Lignes::Lignes() {
+    ajouterLigne();
+}
 
 void Lignes::ajouterLigne() {
     lignes_.push_back(sf::VertexArray(sf::PrimitiveType::LineStrip));
@@ -54,14 +59,21 @@ sf::VertexArray& Lignes::operator[](size_t index) {
     return lignes_[index];
 }
 
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\
 
-sf::Vector2f trouverCoord(float yVal, size_t index, float maxYAbs, 
-    float minXGraph, float maxXGraph, float minYGraph, float maxYGraph) {
+GraphBounds::GraphBounds(const sf::Vector2f& size, const sf::Vector2f& centre) {
+    minXGraph = centre.x - size.x/2.f;
+	maxXGraph = centre.x + size.x/2.f;
+	minYGraph = centre.y + size.y/2.f; //le min en y est en haut de lecran
+	maxYGraph = centre.y - size.y/2.f;
+}
 
+
+sf::Vector2f trouverCoord(const std::pair<float,float>& pts, const GraphBounds& graphBounds, float maxXAbs, float maxYAbs) {
     sf::Vector2f sol;
     float cst = 1.2; //permet de montrer tt la fonction sans quelle prenne tt lespace, a enlever apres implementer le zooming
-    sol.x = minXGraph + (index * (maxXGraph-minXGraph)/(nPts - 1));
-    sol.y = minYGraph - ((minYGraph - maxYGraph) * (yVal + maxYAbs*cst)/(2*maxYAbs*cst));
+    sol.x = graphBounds.minXGraph - ((graphBounds.minXGraph - graphBounds.maxXGraph) * (pts.first + maxXAbs)/(2*maxXAbs));
+    sol.y = graphBounds.minYGraph - ((graphBounds.minYGraph - graphBounds.maxYGraph) * (pts.second + maxYAbs*cst)/(2*maxYAbs*cst));
     
     return sol;
 }

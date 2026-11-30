@@ -11,46 +11,29 @@
 //shift + f5 pour build, f5 pour run
 
 /*a implementer
-	1-bien mettre la valeur de x
-	2-mettre abs(x), tan(x), sqrt(x), exp(x)
+	2-mettre abs(x), tan(x), sqrt(x), exp(x), log(x)
+	2.1-faire en sorte que les npts sont utilises pour des vrais valeurs et non des valeurs non existantes (modifier creerPts())
+	2.5-mettre le numeration des axes
 	3-regler le fuck up de sin(x)/cos(x)
 	4-regler le resize problem des pts
 	5-mettre le text sur la fenetre et pas le terminal (creer la classe button ig)
 	7-implementer lecriture exponentielle (1e06)
 	8-clean up le goyslop dans calculs.cpp
 */
+/*
+pour push:
+verifier:git status
+git add .
+git commit -m "ton message"
+git push -u origin main
+*/
+
 
 int main() {
 	vector<Elem> equationInit;
+	//std:: cout << Elem::operation<< Elem::parenthese<< Elem::nombre<< Elem::fonction<< Elem::variable<< Elem::wrong << '\n';
 
-	while (true) {
-		equationInit.clear();
-		if (!getInput(equationInit)) {
-			std::cerr << "Erreur dans l'equation (caractère invalide)\n";
-			continue; 
-		}
-		if (!verifierLogique(equationInit)) {
-			std::cerr << "Erreur de logique\n";
-			continue; 
-		} 
-		break;
-	} 
-	
-	ajouterMult(equationInit); 
-	
-	std::cout << "Voici l'equation : ";
-	printEq(equationInit);
-
-	float max; //marche pas si cest pas un nbr, a switch pour utiliser sf::Event et prendre input keyboard
-	while (true) {
-		std::cout << "Entrez la valeur max: ";
-		if(!(std::cin >> max)) {
-			std::cin.clear();
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-			continue;
-		}
-		break;
-	}
+	float max = trouverEquation(equationInit);
 
 	vector<std::pair<float,float>> pts = creerPts(equationInit, max);
 	/*for (auto& p : pts) {
@@ -60,26 +43,21 @@ int main() {
 		return std::abs(a.second) > std::abs(b.second);})->second);
 	
 
-
 	Debut debut("graphical calculator");
 	
-	float graphSizeRatio = 0.75f;
+	const float graphSizeRatio = 0.75f;
 	sf::Vector2f size = {debut.windowGetSize().x*graphSizeRatio, debut.windowGetSize().y};
 	sf::Vector2f centre = {debut.windowGetSize().x*(1-graphSizeRatio/2.f), debut.windowGetSize().y*0.5f};
 	Graphique graph(size, centre);
 
-	float minXGraph = centre.x - size.x/2.f;
-	float maxXGraph = centre.x + size.x/2.f;
-	float minYGraph = centre.y + size.y/2.f; //le min en y est en haut de lecran
-	float maxYGraph = centre.y - size.y/2.f;
+	GraphBounds graphBounds(size, centre);
 	
 	Lignes lignes;
-	lignes.ajouterLigne();
-	lignes.ajouterPts(lignes[0], trouverCoord(pts[0].second, 0, maxYAbsVal, minXGraph, maxXGraph, minYGraph, maxYGraph)); //ajouter premier elem
+	lignes.ajouterPts(lignes[0], trouverCoord(pts[0], graphBounds, max, maxYAbsVal)); //ajouter premier elem
 	float step = (max*2)/(nPts-1);
 
 	for (size_t i = 1; i < pts.size(); i++) {
-		auto coord = trouverCoord(pts[i].second, i, maxYAbsVal, minXGraph, maxXGraph, minYGraph, maxYGraph);
+		auto coord = trouverCoord(pts[i], graphBounds, max, maxYAbsVal);
 
 		if (pts[i].first - pts[i-1].first > 1.5*step) { //ne pas mettre le 1.5 cause des discontinuites
 			lignes.ajouterLigne();
@@ -88,13 +66,13 @@ int main() {
 		lignes.ajouterPts(lignes.back(), coord);
 	}
 
-	std::cout << lignes.getLignes().size() << '\n';
+	/*std::cout << lignes.getLignes().size() << '\n';
 	std::cout << lignes[0].getVertexCount() << '\n';
 	for (auto& ligne : lignes.getLignes()) {
 		for (auto pts : ligne) {
 			std::cout << '(' << pts.position.x << ", " << pts.position.y << ")\n";
 		}
-	}
+	}*/
 
 	while (debut.isOpen()) {
 

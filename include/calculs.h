@@ -6,7 +6,6 @@ bool isInt(const string& s);
 Elem lireNombre(const string& input, size_t& i);
 bool getInput(vector<Elem>& equation);
 bool verifierLogique(const vector<Elem>& equation);
-bool putVariableValue(vector<Elem>& equation, float value);
 
 float stringToFloat(const string& s);
 std::string to_string(float value);
@@ -17,7 +16,9 @@ Elem resoudreFunc(const vector<Elem>& equation); //2 elements, en rad
 Elem resoudreSubExpr(vector<Elem>& equation); //
 vector<Elem> resoudrePar(vector<Elem>& equation);
 Elem resoudreTot(vector<Elem>& equation);
+float trouverEquation(vector<Elem>& equationInit);
 
+bool putVariableValue(vector<Elem>& equation, float value);
 vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max = 10);
 
 void printEq(const vector<Elem>& equation); //mettre std::ostream out

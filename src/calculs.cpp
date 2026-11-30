@@ -80,7 +80,7 @@ bool getInput(vector<Elem>& equation) {
         }
 
         if (std::find(charList.begin(), charList.end(), input[i]) != charList.end()) {
-            if (input[i] == SOUS && (equation.empty() || (!equation.empty() && equation.back().getType() != Elem::nombre))) {
+            /*if (input[i] == SOUS && (equation.empty() || (!equation.empty() && equation.back().getType() != Elem::nombre))) {
                 size_t present_i = i+1;
                 Elem foo = lireNombre(input, present_i);
 
@@ -88,6 +88,23 @@ bool getInput(vector<Elem>& equation) {
                     equation.push_back(Elem("-" + foo.getElement()));
                     i = present_i;
                     continue;
+                }
+            }*/
+           if (input[i] == SOUS) {
+                bool canBeUnaryLiteral = equation.empty() ||
+                                         equation.back().getType() == Elem::operation ||
+                                         (!equation.back().getElement().empty() &&
+                                          equation.back().getElement()[0] == PARG);
+
+                if (canBeUnaryLiteral) {
+                    size_t present_i = i + 1;
+                    Elem foo = lireNombre(input, present_i);
+
+                    if (foo.getType() == Elem::nombre) {
+                        equation.push_back(Elem("-" + foo.getElement()));
+                        i = present_i;
+                        continue;
+                    }
                 }
             }
 
@@ -112,6 +129,8 @@ bool verifierLogique(const vector<Elem>& equation){
 
         bool hasNext = (std::next(it) != equation.end());
         Elem::Type nextType = hasNext ? std::next(it)->getType() : Elem::wrong;
+        bool hasPrev = (it != equation.begin());
+        Elem::Type prevType = hasPrev ? std::prev(it)->getType() : Elem::wrong;
         std::string val = it->getElement();
 
         if (val[0] == PARG) parenBalance++;
@@ -129,15 +148,27 @@ bool verifierLogique(const vector<Elem>& equation){
             case Elem::fonction:
                 if (!hasNext || nextType == Elem::operation || 
                     nextType == Elem::fonction || std::next(it)->getElement()[0] == PARD) return false;
+                
                 break;
 
             case Elem::parenthese:
-                break;
+               break;
 
-            case Elem::operation:
-            if (!hasNext) return false;
+            case Elem::operation: {
+                if (!hasNext) return false;
                 if (nextType == Elem::operation || std::next(it)->getElement()[0] == PARD) return false;
+
+                bool isUnaryMinus = (val[0] == SOUS) && 
+                    (!hasPrev || prevType == Elem::operation || std::prev(it)->getElement()[0] == PARG);
+                if (!isUnaryMinus) {
+                    if (!hasPrev) return false;
+                        bool prevIsCloseParen = (prevType == Elem::parenthese && std::prev(it)->getElement()[0] == PARD);
+                        if (prevType != Elem::nombre && prevType != Elem::variable && !prevIsCloseParen) {
+                            return false;
+                        }
+                }
                 break;
+            }
 
             default:
                 return false;
@@ -146,27 +177,6 @@ bool verifierLogique(const vector<Elem>& equation){
 
     return parenBalance == 0;
 
-}
-
-bool putVariableValue(vector<Elem>& equation, float value) {
-    for (Elem& elem : equation) {
-        if (elem.getType() == Elem::variable) {
-            switch (elem.getElement()[0]) {
-                case X:
-                    if (value < 1e-6) {
-                        
-                    }
-                    elem.setElement(to_string(value));
-                    break;
-                case E:
-                    elem.setElement(e);
-                    break;
-                default:
-                    return false;
-            }
-        }
-    }
-    return true;
 }
 
 float stringToFloat(const string& s) {
@@ -191,10 +201,34 @@ std::string to_string(float value) {
 
 void ajouterMult(vector<Elem>& equation) {
     for (size_t i = 0; i < equation.size(); ++i) {
+        bool isMinus = (equation[i].getType() == Elem::operation && equation[i].getElement()[0] == SOUS);
+
+        if (isMinus && i + 1 < equation.size()) {
+            bool hasPrev = (i > 0);
+            bool prevIsOpOrOpenParen = hasPrev &&
+                (equation[i - 1].getType() == Elem::operation ||
+                 equation[i - 1].getElement()[0] == PARG);
+
+            bool isUnaryMinus = (!hasPrev || prevIsOpOrOpenParen);
+
+            const auto& next = equation[i + 1];
+            bool nextCanBeNegated = (next.getType() == Elem::variable ||
+                                    next.getType() == Elem::fonction ||
+                                    next.getElement()[0] == PARG);
+
+            if (isUnaryMinus && nextCanBeNegated) {
+                equation[i].setElement("-1");
+                equation.insert(equation.begin() + i + 1, Elem(MULT));
+                i++;
+                continue;
+            }
+        }
+
         if (equation[i].getType() == Elem::variable) {
             if (i > 0) {
-                bool prevCanMult = equation[i - 1].getType() == Elem::nombre || equation[i - 1].getType() == Elem::variable 
-                || (!equation[i - 1].getElement().empty() && equation[i - 1].getElement()[0] == PARD);
+                bool prevCanMult = equation[i - 1].getType() == Elem::nombre ||
+                                   equation[i - 1].getType() == Elem::variable ||
+                                   equation[i - 1].getElement()[0] == PARD;
 
                 if (prevCanMult) {
                     equation.insert(equation.begin() + i, Elem(MULT));
@@ -207,7 +241,7 @@ void ajouterMult(vector<Elem>& equation) {
                     equation[i + 1].getType() == Elem::nombre ||
                     equation[i + 1].getType() == Elem::variable ||
                     equation[i + 1].getType() == Elem::fonction ||
-                    (!equation[i + 1].getElement().empty() && equation[i + 1].getElement()[0] == PARG);
+                    equation[i + 1].getElement()[0] == PARG;
 
                 if (nextCanMult) {
                     equation.insert(equation.begin() + i + 1, Elem(MULT));
@@ -217,10 +251,10 @@ void ajouterMult(vector<Elem>& equation) {
 
         } else if (i + 1 < equation.size()) {
             bool currCanLead = equation[i].getType() == Elem::nombre ||
-                (!equation[i].getElement().empty() && equation[i].getElement()[0] == PARD);
+                               equation[i].getElement()[0] == PARD;
 
             bool nextIsFuncOrOpenParen = equation[i + 1].getType() == Elem::fonction ||
-                (!equation[i + 1].getElement().empty() && equation[i + 1].getElement()[0] == PARG);
+                                         equation[i + 1].getElement()[0] == PARG;
 
             if (currCanLead && nextIsFuncOrOpenParen) {
                 equation.insert(equation.begin() + static_cast<long>(i) + 1, Elem(MULT));
@@ -382,6 +416,59 @@ Elem resoudreTot(vector<Elem>& equation) {
     return resoudrePar(equation)[0];
 }
 
+float trouverEquation(vector<Elem>& equationInit){
+    while (true) {
+		equationInit.clear();
+		if (!getInput(equationInit)) {
+			std::cerr << "Erreur dans l'equation (caractère invalide)\n";
+			continue; 
+		}
+		if (!verifierLogique(equationInit)) {
+			std::cerr << "Erreur de logique\n";
+			continue; 
+		} 
+		break;
+	} 
+	ajouterMult(equationInit); 
+	
+	std::cout << "Voici l'equation : ";
+	printEq(equationInit);
+	
+	float max; //marche pas si cest pas un nbr, a switch pour utiliser sf::Event et prendre input keyboard
+	while (true) {
+		std::cout << "Entrez la valeur max: ";
+		if(!(std::cin >> max)) {
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			continue;
+		}
+		if (max <= 0) {
+			std::cout << "Valeur non conforme";
+			continue;
+		}
+		break;
+	}
+    return max;
+}
+
+bool putVariableValue(vector<Elem>& equation, float value) {
+    for (Elem& elem : equation) {
+        if (elem.getType() == Elem::variable) {
+            switch (elem.getElement()[0]) {
+                case X:
+                    elem.setElement(to_string(value));
+                    break;
+                case E:
+                    elem.setElement(e);
+                    break;
+                default:
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
 vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max) {
     float step = (2*max)/(nPts-1);
     vector<std::pair<float,float>> result;
@@ -395,7 +482,7 @@ vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max) {
             if (foo.getType() != Elem::wrong) {
                 result.push_back(std::pair<float,float>(xValue, stringToFloat(foo.getElement())));
             }
-            else std::cout << "point non-existant en x = " << xValue << '\n';
+            //else std::cout << "point non-existant en x = " << xValue << '\n';
         }
     }
     return result;
