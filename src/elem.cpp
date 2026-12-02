@@ -2,6 +2,8 @@
 #include "const.h"
 #include "calculs.h"
 #include <iostream>
+#include <algorithm>
+#include <string>
 
 
 Elem::Elem(const string& s) {
@@ -22,7 +24,7 @@ std::pair<Elem::Type, string> Elem::trouverType(const string& s) {
         result.second = s;
         return result;
     }
-    if (s == SIN || s == COS) {
+    if (std::any_of(funcList.begin(), funcList.end(), [&s](std::string_view a){return s == a;})) {
         result.first = fonction;
         result.second = s;
         return result;

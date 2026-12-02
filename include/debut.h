@@ -4,6 +4,7 @@
 #include <optional>
 #include <windows.h>
 
+class Graphique;
 
 class Debut {
     public:
@@ -13,6 +14,7 @@ class Debut {
         void windowClear(sf::Color color = sf::Color::Black);
         void windowDraw(const sf::Drawable& drawable);
         void windowDraw(const std::vector<sf::Drawable>& drawable); //a corriger
+        void windowDraw(const Graphique& graph);
         void windowDisplay();
         sf::Vector2i getPosMouse();
         sf::Vector2f windowGetSize();

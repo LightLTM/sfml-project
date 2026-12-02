@@ -1,4 +1,5 @@
 #include "debut.h"
+#include "Graphique.h"
 
 
 Debut::Debut(std::string name, sf::Vector2u windowSize) :
@@ -28,10 +29,18 @@ void Debut::windowClear(sf::Color color) {
 void Debut::windowDraw(const sf::Drawable& drawable) {
     window.draw(drawable);
 }
-
 void Debut::windowDraw(const std::vector<sf::Drawable>& drawable) {
     for (const auto& element : drawable) {
         windowDraw(element);
+    }
+}
+void Debut::windowDraw(const Graphique& graph) {
+    windowDraw(graph.getXAxis());
+	windowDraw(graph.getYAxis());
+    for (const auto courbe : graph.courbes_) {
+        for (const auto& ligne : courbe.getCourbe()) {
+        windowDraw(ligne);
+        }
     }
 }
 

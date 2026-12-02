@@ -52,8 +52,6 @@ bool getInput(vector<Elem>& equation) {
 	string input;
     std::getline(std::cin, input);
     std::transform(input.begin(), input.end(), input.begin(), ::tolower);
-    //auto it = std::remove_if(input.begin(), input.end(), [](char c){return c == ' ';});
-    //input.erase(it, input.end());
 
     size_t i = 0;
     while (i < input.size()) {
@@ -69,7 +67,7 @@ bool getInput(vector<Elem>& equation) {
             continue;
         }
 
-        if (i + 2 < input.size() && (input[i] == 's' || input[i] == 'c')) {
+        /*if (i + 2 < input.size() && std::any_of(funcList.begin(), funcList.end(), [&input, i](std::string_view a){return a[0] == input[i];})) {
             std::string substr = input.substr(i, 3);
             Elem elem(substr);
             if (elem.getType() == Elem::fonction) {
@@ -77,19 +75,19 @@ bool getInput(vector<Elem>& equation) {
                 i += 3;
                 continue;
             }
+        }*/
+        bool matchedFunc = false;
+        for (std::string_view fct : funcList) {
+            if (i + fct.size() <= input.size() && input.compare(i, fct.size(), fct) == 0) {
+                equation.push_back(Elem{std::string(fct)});
+                i += fct.size();
+                matchedFunc = true;
+                break;
+            }
         }
+        if (matchedFunc) continue;
 
         if (std::find(charList.begin(), charList.end(), input[i]) != charList.end()) {
-            /*if (input[i] == SOUS && (equation.empty() || (!equation.empty() && equation.back().getType() != Elem::nombre))) {
-                size_t present_i = i+1;
-                Elem foo = lireNombre(input, present_i);
-
-                if (foo.getType() == Elem::nombre) {
-                    equation.push_back(Elem("-" + foo.getElement()));
-                    i = present_i;
-                    continue;
-                }
-            }*/
            if (input[i] == SOUS) {
                 bool canBeUnaryLiteral = equation.empty() ||
                                          equation.back().getType() == Elem::operation ||
@@ -295,6 +293,15 @@ Elem resoudreFunc(const vector<Elem>& equation) {
     float valeur = stringToFloat(equation[1].getElement());
     if (equation[0].getElement() == SIN) return Elem(to_string(std::sin(valeur)));
     if (equation[0].getElement() == COS) return Elem(to_string(std::cos(valeur)));
+    if (equation[0].getElement() == TAN) 
+        return (std::abs(std::cos(valeur)) < tolerance) ? Elem("") : Elem(to_string(std::tan(valeur)));
+    if (equation[0].getElement() == LOG) 
+        return (valeur <= 0) ? Elem("") : Elem(to_string(std::log10(valeur)));
+    if (equation[0].getElement() == LN) 
+        return (valeur <= 0) ? Elem("") : Elem(to_string(std::log(valeur)));
+    if (equation[0].getElement() == SQRT) 
+        return (valeur <= 0) ? Elem("") : Elem(to_string(std::sqrt(valeur)));
+    if (equation[0].getElement() == ABS) return Elem(to_string(std::abs(valeur)));
     
     return Elem("");
 }
