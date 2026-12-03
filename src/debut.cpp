@@ -42,6 +42,13 @@ void Debut::windowDraw(const Graphique& graph) {
         windowDraw(ligne);
         }
     }
+    for (const auto& graduation : graph.getaxeXGraduation()) {
+        windowDraw(graduation);
+    }
+    for (const auto& graduation : graph.getaxeYGraduation()) {
+        windowDraw(graduation);
+    }
+    
 }
 
 void Debut::windowDisplay() {

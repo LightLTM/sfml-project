@@ -16,7 +16,9 @@ Elem resoudreFunc(const vector<Elem>& equation); //2 elements, en rad
 Elem resoudreSubExpr(vector<Elem>& equation); //
 vector<Elem> resoudrePar(vector<Elem>& equation);
 Elem resoudreTot(vector<Elem>& equation);
-float trouverEquation(vector<Elem>& equationInit);
+void trouverEquation(vector<Elem>& equationInit);
+float getMaxX();
+float getMaxY(const vector<vector<std::pair<float,float>>>& vectorPts);
 
 bool putVariableValue(vector<Elem>& equation, float value);
 vector<std::pair<float,float>> creerPts(vector<Elem>& equation, float max = 10);

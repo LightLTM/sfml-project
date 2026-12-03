@@ -11,7 +11,8 @@
 //shift + f5 pour build, f5 pour run
 
 /*a implementer
-	1-implementer la loop pour rajouter plusieurs equations
+	1-mettre les valeurs en y pour la graduation et changer les grduations pour avoir un ratio constant 
+	aka si maxX = 10, maxY = 5 ou wtv
 	2.1-faire en sorte que les npts sont utilises pour des vrais valeurs et non des valeurs non existantes (modifier creerPts())
 	2.5-mettre le numeration des axes
 	3-regler le fuck up de tan(x) et sin(x)/cos(x)
@@ -33,36 +34,48 @@ git push -u origin main
 int main() {
 	vector<Elem> equationInit;
 	vector<vector<std::pair<float,float>>> vectorPts;
-	vector<float> max;
-	vector<float> maxYAbsVal;
-	//std:: cout << Elem::operation<< Elem::parenthese<< Elem::nombre<< Elem::fonction<< Elem::variable<< Elem::wrong << '\n';
 	
-	//trouver maxX et le vector<Elem> equationInit
-	max.push_back(trouverEquation(equationInit));
+	float max = getMaxX(); //enlever max et maxYAbsVal quand je peux ecrire les fonctions dans la fenetre
 
-	//obtenir les valeurs (x,y) + maxYAbsVal
-	vectorPts.push_back(creerPts(equationInit, max[0]));
-	maxYAbsVal.push_back(std::abs(std::min_element(vectorPts[0].begin(), vectorPts[0].end(), [](const auto& a, const auto& b) {
-		return std::abs(a.second) > std::abs(b.second);})->second));
 	
+	sf::Font fontGraduation;
+	if (!fontGraduation.openFromFile("Cantarell-Regular.ttf")) {
+		std::cerr << "Erreur dans le fichier de font.";
+		return -1;
+	}
+
+	string rep = "o";
+	while (rep == "o") {
+		//trouver vector<Elem> equationInit
+		trouverEquation(equationInit);
+
+		//obtenir les valeurs (x,y)
+		vectorPts.push_back(creerPts(equationInit, max));
+
+		std::cout << "Voulez-vous rentrer une autre fonction('o' pour oui): ";
+		std::cin >> rep;
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+	}
+	float maxYAbsVal = getMaxY(vectorPts);
 
 	Debut debut("graphical calculator");
 
-	Graphique graph(debut.windowGetSize());
-	graph.ajouterCourbe(vectorPts[0], maxYAbsVal[0], max[0]);
 
-	/*std::cout << lignes.getLignes().size() << '\n';
-	std::cout << lignes[0].getVertexCount() << '\n';
-	for (auto& ligne : lignes.getLignes()) {
-		for (auto pts : ligne) {
-			std::cout << '(' << pts.position.x << ", " << pts.position.y << ")\n";
-		}
-	}*/
+	Graphique graph(debut.windowGetSize(), fontGraduation);
+	graph.setMaxXAbs(max);
+	graph.setMaxYAbs(maxYAbsVal);
+	graph.setGraduationValues();
+	graph.setGraduationPos();
+	//graph.vectorPts_ = vectorPts;
+
+	for (size_t i = 0; i < vectorPts.size(); i++) {
+		graph.ajouterCourbe(vectorPts[i]);
+	}
 
 	while (debut.isOpen()) {
 
 		while (const std::optional <sf::Event> event = debut.creerEvent()) {
-
+ 
 			if (event->is<sf::Event::Closed>()) {
 				debut.windowClose();
 			}
@@ -77,13 +90,8 @@ int main() {
 						sf::FloatRect visibleArea({0.f, 0.f}, sf::Vector2f(resized->size));
 						debut.windowSetView(sf::View(visibleArea));
 
-						graph.resize(debut.windowGetSize(), vectorPts, maxYAbsVal, max);
+						graph.resize(debut.windowGetSize(), vectorPts);
 
-			}
-			if (const auto* mouseButtonPressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-				if (mouseButtonPressed->button == sf::Mouse::Button::Left) {
-					std::cout << '(' << debut.getPosMouse().x << ", " << debut.getPosMouse().y << ")\n";
-				}
 			}
 		}
 		// clear
@@ -93,7 +101,7 @@ int main() {
 		debut.windowDraw(graph);
 
 		
-		//drawing
+		//display
 		debut.windowDisplay();
 	}
 }

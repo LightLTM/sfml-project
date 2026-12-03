@@ -423,7 +423,7 @@ Elem resoudreTot(vector<Elem>& equation) {
     return resoudrePar(equation)[0];
 }
 
-float trouverEquation(vector<Elem>& equationInit){
+void trouverEquation(vector<Elem>& equationInit){
     while (true) {
 		equationInit.clear();
 		if (!getInput(equationInit)) {
@@ -441,7 +441,7 @@ float trouverEquation(vector<Elem>& equationInit){
 	std::cout << "Voici l'equation : ";
 	printEq(equationInit);
 	
-	float max; //marche pas si cest pas un nbr, a switch pour utiliser sf::Event et prendre input keyboard
+	/*float max; //marche pas si cest pas un nbr, a switch pour utiliser sf::Event et prendre input keyboard
 	while (true) {
 		std::cout << "Entrez la valeur max: ";
 		if(!(std::cin >> max)) {
@@ -455,6 +455,35 @@ float trouverEquation(vector<Elem>& equationInit){
 		}
 		break;
 	}
+    return max;*/
+}
+
+float getMaxX() {
+    float max; //marche pas si cest pas un nbr, a switch pour utiliser sf::Event et prendre input keyboard
+	while (true) {
+		std::cout << "Entrez la valeur max: ";
+		if(!(std::cin >> max)) {
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			continue;
+		}
+		if (max <= 0) {
+			std::cout << "Valeur non conforme";
+			continue;
+		}
+		break;
+	}
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return max;
+}
+
+float getMaxY(const vector<vector<std::pair<float,float>>>& vectorPts) {
+    float max = 0;
+    for (const auto& vector : vectorPts) {
+        float maxYAbsValFoo = std::abs(std::min_element(vector.begin(), vector.end(), [](const auto& a, const auto& b) {
+			return std::abs(a.second) > std::abs(b.second);})->second);
+		max = std::max(max, maxYAbsValFoo);
+    }
     return max;
 }
 
